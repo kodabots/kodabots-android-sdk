@@ -13,12 +13,12 @@ import ai.koda.mobile.core_shared.screen.KodaBotsWebViewScreen
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffColorFilter
-import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
@@ -82,19 +82,23 @@ class KodaBotsWebViewFragment : Fragment(R.layout.fragment_koda_bots_webview), F
             view: WebView?,
             request: WebResourceRequest?
         ): Boolean {
-            val url = request?.url.toString()
-            return when {
-                url.startsWith("tel", true) -> {
-                    startActivity(Intent(Intent.ACTION_DIAL).apply {
-                        data = url.toUri()
-                    })
+            val uri = request?.url ?: return false
+            val action = WebNavigationPolicy.resolve(
+                url = uri.toString(),
+                isForMainFrame = request.isForMainFrame,
+                hasGesture = request.hasGesture(),
+                baseUrl = customConfig?.customBaseUrl ?: AppConfig.baseUrl
+            )
+
+            return when (action) {
+                WebNavigationAction.LOAD_IN_WEBVIEW -> false
+                WebNavigationAction.BLOCK -> true
+                WebNavigationAction.DIAL -> {
+                    startActivitySafely(Intent(Intent.ACTION_DIAL, uri))
                     true
                 }
-                url.startsWith(customConfig?.customBaseUrl ?: AppConfig.baseUrl, true) -> false
-                else -> {
-                    startActivity(Intent(Intent.ACTION_VIEW).apply {
-                        data = request?.url ?: Uri.EMPTY
-                    })
+                WebNavigationAction.OPEN_EXTERNALLY -> {
+                    startActivitySafely(Intent(Intent.ACTION_VIEW, uri))
                     true
                 }
             }
@@ -338,9 +342,15 @@ class KodaBotsWebViewFragment : Fragment(R.layout.fragment_koda_bots_webview), F
 
     @JavascriptInterface
     fun onLinkClicked(url: String) {
-        startActivity(Intent(Intent.ACTION_VIEW).apply {
-            data = Uri.parse(url)
-        })
+        startActivitySafely(Intent(Intent.ACTION_VIEW, url.toUri()))
+    }
+
+    private fun startActivitySafely(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: ActivityNotFoundException) {
+            Log.w("KodaBotsSDK", "No activity found to handle URI with scheme: ${intent.data?.scheme}")
+        }
     }
 
     /**
