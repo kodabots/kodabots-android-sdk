@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.1
+
+### Bug fixes
+
+- Android: fixed a crash when the chat page navigated to a `blob:` URL or to a link no installed app could handle.
+- Android: tightened link handling: unsafe schemes are blocked and the chat base URL is matched strictly.
+- iOS: integrators building with Xcode 27 need to raise the `lottie-ios` pod deployment target, see the README.
+
 ## 2.4.0
 
 ### Bug fixes

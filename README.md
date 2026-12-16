@@ -53,7 +53,7 @@ Add the dependency to your app-level `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("ai.koda.mobile.sdk:koda-core2-android:2.4.0")
+    implementation("ai.koda.mobile.sdk:koda-core2-android:2.4.1")
 }
 ```
 
@@ -69,7 +69,7 @@ kotlin {
         commonMain {
             dependencies {
                 // IMPORTANT: Use api(), not implementation()
-                api("ai.koda.mobile.sdk:koda-core2:2.4.0")
+                api("ai.koda.mobile.sdk:koda-core2:2.4.1")
             }
         }
     }
@@ -84,7 +84,7 @@ kotlin {
             isStatic = true
 
             // Export KodaBots SDK for iOS
-            export("ai.koda.mobile.sdk:koda-core2:2.4.0")
+            export("ai.koda.mobile.sdk:koda-core2:2.4.1")
         }
     }
 
@@ -92,7 +92,7 @@ kotlin {
         // ... your existing cocoapods config ...
         framework {
             // ... existing framework config ...
-            export("ai.koda.mobile.sdk:koda-core2:2.4.0")  // Export SDK types to iOS
+            export("ai.koda.mobile.sdk:koda-core2:2.4.1")  // Export SDK types to iOS
         }
         // Required: declare lottie-ios so Kotlin/Native can interop with it
         pod("lottie-ios") {
@@ -109,6 +109,22 @@ kotlin {
 - `baseName = "Shared"` - This is the name of your iOS framework. You'll use `import Shared` in your Swift code to access the SDK. You can change "Shared" to any name that fits your project (e.g., "MyAppShared", "Core", etc.).
 - `export()` - This declaration ensures that KodaBots SDK types are accessible from your iOS app when using the shared framework.
 - `pod("lottie-ios")` - Required because KodaBots SDK uses Lottie internally. Your shared module must declare this pod so the Kotlin/Native compiler can resolve the Lottie interop types.
+
+**Xcode 27:** `lottie-ios` 4.6.1 declares a deployment target of iOS 13.0, but Xcode 27 accepts 15.0 and newer. Gradle builds the pod in its own generated Pods project, so tasks such as `podBuildLottie-iosIosSimulator` fail with `'IPHONEOS_DEPLOYMENT_TARGET' is set to 13.0`. Add this at the top level of your shared module's `build.gradle.kts`:
+
+```kotlin
+tasks.matching { it.name == "podInstallSyntheticIos" }.configureEach {
+    val podsProject = layout.buildDirectory.file("cocoapods/synthetic/ios/Pods/Pods.xcodeproj/project.pbxproj")
+    doLast {
+        val file = podsProject.get().asFile
+        file.writeText(
+            file.readText().replace("IPHONEOS_DEPLOYMENT_TARGET = 13.0;", "IPHONEOS_DEPLOYMENT_TARGET = 16.0;")
+        )
+    }
+}
+```
+
+This does not cover your app's own Pods project, which also needs the `Podfile` hook from [step 4](#4-configure-ios-cocoapods).
 
 ### 3. Configure Android
 
@@ -136,7 +152,20 @@ target 'YourApp' do
     pod 'Shared', :path => '../shared'  # your KMP shared module
     pod 'lottie-ios', '4.6.1'
 end
+
+# Xcode 27: lottie-ios declares iOS 13.0, below the supported minimum of 15.0
+post_install do |installer|
+    installer.pods_project.targets.each do |target|
+        target.build_configurations.each do |config|
+            if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 16.0
+                config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '16.0'
+            end
+        end
+    end
+end
 ```
+
+Without the `post_install` hook, Xcode 27 fails to build the `lottie-ios` targets. If your `Podfile` already has a `post_install` block, add the loop to it, because CocoaPods allows only one.
 
 Then run:
 
