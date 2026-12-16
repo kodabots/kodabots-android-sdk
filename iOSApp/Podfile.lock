@@ -1,7 +1,7 @@
 PODS:
-  - KodaBotsKit (2.4.0):
-    - lottie-ios (= 4.6.0)
-  - lottie-ios (4.6.0)
+  - KodaBotsKit (2.4.1):
+    - lottie-ios (= 4.6.1)
+  - lottie-ios (4.6.1)
 
 DEPENDENCIES:
   - KodaBotsKit (from `../core-shared`)
@@ -16,9 +16,9 @@ EXTERNAL SOURCES:
     :path: "../core-shared"
 
 SPEC CHECKSUMS:
-  KodaBotsKit: b0c4ba34b8237a050013c82a67a7b6118717f06c
-  lottie-ios: 8f959969761e9c45d70353667d00af0e5b9cadb3
+  KodaBotsKit: 378f8eced9efc0e6533769d7d4bc22d825a210d1
+  lottie-ios: 6467ca7035120c5b0e0acee58bb679cf15875686
 
-PODFILE CHECKSUM: ebc05793e218b98feb5b32e0a90fb2748c44c0bd
+PODFILE CHECKSUM: f48d443a49061461481bdd3a89d3ffe8ae8781fe
 
 COCOAPODS: 1.16.2
