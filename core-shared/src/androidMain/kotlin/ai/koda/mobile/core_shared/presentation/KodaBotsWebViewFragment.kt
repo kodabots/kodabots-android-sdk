@@ -342,6 +342,10 @@ class KodaBotsWebViewFragment : Fragment(R.layout.fragment_koda_bots_webview), F
 
     @JavascriptInterface
     fun onLinkClicked(url: String) {
+        if (WebNavigationPolicy.isBlocked(url)) {
+            Log.w("KodaBotsSDK", "Blocked link with unsafe scheme")
+            return
+        }
         startActivitySafely(Intent(Intent.ACTION_VIEW, url.toUri()))
     }
 

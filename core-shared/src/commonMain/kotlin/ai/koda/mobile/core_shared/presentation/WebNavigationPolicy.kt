@@ -22,7 +22,7 @@ internal object WebNavigationPolicy {
         val scheme = schemeOf(url)
 
         return when {
-            scheme in blockedSchemes -> WebNavigationAction.BLOCK
+            isBlocked(url) -> WebNavigationAction.BLOCK
             scheme in webViewInternalSchemes -> WebNavigationAction.LOAD_IN_WEBVIEW
             isWithinBaseUrl(url, baseUrl) -> WebNavigationAction.LOAD_IN_WEBVIEW
             !isForMainFrame && !hasGesture -> WebNavigationAction.BLOCK
@@ -30,6 +30,8 @@ internal object WebNavigationPolicy {
             else -> WebNavigationAction.OPEN_EXTERNALLY
         }
     }
+
+    fun isBlocked(url: String): Boolean = schemeOf(url) in blockedSchemes
 
     private fun schemeOf(url: String): String? {
         val separatorIndex = url.indexOf(':')

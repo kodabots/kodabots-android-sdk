@@ -5,7 +5,7 @@
 ### Bug fixes
 
 - Android: fixed a crash (`ActivityNotFoundException`) when the chat page or one of its frames navigated to a `blob:` URL. `blob:`, `data:` and `about:` URLs now load in the WebView instead of being sent to an external app.
-- Android: `javascript:`, `file:` and `content:` navigations are blocked instead of being passed to an external app.
+- Android: `javascript:`, `file:` and `content:` navigations are blocked instead of being passed to an external app, including links from `onLinkClicked`.
 - Android: a frame can no longer open an external app (e.g. the dialer) without a user tap; such navigations are blocked.
 - Android: the chat base URL is now matched on a URL boundary, so look-alike addresses such as `https://web.eu-pl.koda.ai.example.com` or `https://web.eu-pl.koda.ai@example.com` are opened outside the SDK instead of inside the chat WebView.
 - Android: opening an external link, a `tel:` link or a link from `onLinkClicked` no longer crashes the app when no installed app can handle it; the SDK logs a warning instead.

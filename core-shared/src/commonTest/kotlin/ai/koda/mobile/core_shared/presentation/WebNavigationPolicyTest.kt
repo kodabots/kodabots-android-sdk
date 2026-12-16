@@ -2,6 +2,8 @@ package ai.koda.mobile.core_shared.presentation
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class WebNavigationPolicyTest {
     private val baseUrl = "https://web.eu-pl.koda.ai"
@@ -35,6 +37,16 @@ class WebNavigationPolicyTest {
         assertEquals(WebNavigationAction.BLOCK, resolve("JavaScript:alert(1)", isForMainFrame = false))
         assertEquals(WebNavigationAction.BLOCK, resolve("file:///data/data/app/shared_prefs/prefs.xml", hasGesture = true))
         assertEquals(WebNavigationAction.BLOCK, resolve("content://com.example.provider/secret", hasGesture = true))
+    }
+
+    @Test
+    fun onlyScriptAndLocalSchemesAreReportedAsBlocked() {
+        assertTrue(WebNavigationPolicy.isBlocked("javascript:alert(1)"))
+        assertTrue(WebNavigationPolicy.isBlocked("FILE:///sdcard/photo.jpg"))
+        assertTrue(WebNavigationPolicy.isBlocked("content://com.example.provider/secret"))
+        assertFalse(WebNavigationPolicy.isBlocked("https://www.example.com/"))
+        assertFalse(WebNavigationPolicy.isBlocked("mailto:kontakt@example.com"))
+        assertFalse(WebNavigationPolicy.isBlocked("www.example.com"))
     }
 
     @Test
